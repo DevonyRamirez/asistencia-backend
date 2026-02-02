@@ -11,8 +11,11 @@ if (dbUrl && (dbUrl.startsWith("'") || dbUrl.startsWith('"'))) {
     dbUrl = dbUrl.substring(1, dbUrl.length - 1);
 }
 
+const pg = require('pg');
+
 const sequelizeOptions = {
     dialect: 'postgres',
+    dialectModule: pg,
     logging: isProduction ? false : console.log,
     define: {
         underscored: true,

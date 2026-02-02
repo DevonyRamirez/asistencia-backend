@@ -4,8 +4,8 @@
   "description": "Sistema de gestión de asistencias para Laboratorios de Ingeniería",
   "main": "server.js",
   "scripts": {
-    "dev": "npx -y serve .",
-    "start": "npx -y serve ."
+    "dev": "node server.js",
+    "start": "node server.js"
   },
   "keywords": [
     "attendance",

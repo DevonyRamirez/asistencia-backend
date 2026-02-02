@@ -68,6 +68,7 @@ app.use((req, res) => {
 
 // Gestión de base de datos para Serverless
 const initDB = async () => {
+    console.log('🔄 Iniciando conexión a DB...');
     try {
         await testConnection();
         console.log('✅ DB Conectada');
@@ -75,10 +76,11 @@ const initDB = async () => {
         console.log('✅ Tablas sincronizadas');
         dbStatus = 'OK';
     } catch (err) {
-        console.error('❌ Error inicializando DB:', err);
+        console.error('❌ Error CRÍTICO inicializando DB:', err);
+        // Log detailed error for Vercel
+        console.error(JSON.stringify(err, null, 2));
         dbStatus = 'Error';
         dbError = err.message;
-        // No lanzamos error aquí para permitir que la app inicie y podamos ver el error en /health
     }
 };
 
