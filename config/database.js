@@ -11,12 +11,34 @@ if (dbUrl && (dbUrl.startsWith("'") || dbUrl.startsWith('"'))) {
     dbUrl = dbUrl.substring(1, dbUrl.length - 1);
 }
 
+// La URL de Supabase suele incluir sslmode=require. En versiones recientes de
+// pg ese parametro puede forzar la validacion del certificado y sobrescribir
+// rejectUnauthorized. Dejamos que Sequelize configure SSL explicitamente.
+if (dbUrl) {
+    try {
+        const parsedUrl = new URL(dbUrl);
+        parsedUrl.searchParams.delete('sslmode');
+        dbUrl = parsedUrl.toString();
+    } catch {
+        // Sequelize mostrara un error descriptivo si la URL no es valida.
+    }
+}
+
 const pg = require('pg');
 
 const sequelizeOptions = {
     dialect: 'postgres',
     dialectModule: pg,
     logging: isProduction ? false : console.log,
+    pool: {
+        max: 5,
+        min: 0,
+        acquire: 30000,
+        idle: 10000
+    },
+    dialectOptions: {
+        connectTimeout: 60000 // 60 seconds
+    },
     define: {
         underscored: true,
         freezeTableName: true,
@@ -27,6 +49,7 @@ const sequelizeOptions = {
 // Si estamos en producción o tenemos una URL, activar SSL
 if (isProduction || dbUrl) {
     sequelizeOptions.dialectOptions = {
+        ...sequelizeOptions.dialectOptions,
         ssl: {
             require: true,
             rejectUnauthorized: false
